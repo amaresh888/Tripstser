@@ -16,49 +16,64 @@
         html, body {
             margin: 0;
             padding: 0;
-            overflow-x: hidden; /* Prevents sideways movement */
+            overflow-x: hidden;
             height: 100%;
             width: 100%;
         }
 
         body {
-            background: url('https://res.cloudinary.com/dtxqeadyh/image/upload/v1757399141/Skyhaven_It_is_a_negotiation_between_structure_and_rxwrr8.jpg') no-repeat center center fixed;
-            background-size: cover;
             font-family: 'Roboto', sans-serif;
-            color: white;
-            text-shadow: 1px 1px 2px black;
+            padding-top: 70px; /* prevents content from hiding under navbar */
         }
 
+        /* ✅ Fixed Navbar Styling */
         .navbar {
-            background: rgba(0, 0, 0, 0.6) !important;
+            background: rgba(0, 0, 0, 0.85) !important; /* Always dark */
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            padding: 12px 25px;
+            transition: background 0.3s ease, padding 0.3s ease;
         }
+
+
+            /* ✅ Dark background when scrolled */
+            .navbar.scrolled {
+                background: rgba(0, 0, 0, 0.85) !important;
+                padding: 8px 25px;
+            }
+
+        .navbar-brand {
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: #FFD700 !important;
+            font-family: 'Your New Font', fallback-font;
+        }
+
 
         .navbar a {
             color: white !important;
-            font-weight: bold;
+            font-weight: 500;
+            margin: 0 8px;
+            transition: color 0.3s ease;
         }
+
+            .navbar a:hover {
+                color: #FFD700 !important;
+            }
 
         footer {
-            background: rgba(0, 0, 0, 0.7);
+            background: rgba(0, 0, 0, 0.85);
             color: white;
-        }
-
-        .quote-box {
-            background: rgba(0, 0, 0, 0.5);
-            padding: 15px 20px;
-            border-radius: 10px;
-            text-align: center;
-            font-family: 'Playfair Display', serif;
-            font-size: 1.5rem;
-            margin: 10px auto;
-            max-width: 800px;
         }
     </style>
 </head>
 <body>
     <header>
         <!-- Navbar -->
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm border-bottom box-shadow mb-3">
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm">
             <div class="container-fluid">
                 <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">Tripster</a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse"
@@ -71,7 +86,7 @@
                             <a class="nav-link" asp-controller="Hotels" asp-action="Index">Hotels</a>
                         </li>
 
-                        @if (User.IsInRole("Admin"))                    
+                        @if (User.IsInRole("Admin"))
                         {
                             <li class="nav-item">
                                 <a class="nav-link" asp-controller="Booking" asp-action="Index">Bookings</a>
@@ -85,28 +100,18 @@
                         {
                             var id = Context.Session.GetInt32("UserId");
                             <li class="nav-item">
-                                <a class="nav-link" asp-controller="User" asp-action="GetId" asp-route-id="@id">
-                                    My Profile 
-                                </a>
+                                <a class="nav-link" asp-controller="User" asp-action="GetId" asp-route-id="@id">My Profile</a>
                             </li>
-
                             <li class="nav-item">
-                                <a class="nav-link" asp-controller="Booking" asp-action="MyBookings">
-                                    My Bookings
-                                </a>
+                                <a class="nav-link" asp-controller="Booking" asp-action="MyBookings">My Bookings</a>
                             </li>
-
                             <li class="nav-item">
-                                <a class="nav-link" asp-controller="ContactUs" asp-action="Index">
-                                    Contact Us
-                                </a>
+                                <a class="nav-link" asp-controller="ContactUs" asp-action="Index">Contact Us</a>
                             </li>
                         }
 
                         <li class="nav-item">
-                            <a class="nav-link" asp-action="Index" asp-controller="AboutUs">
-                                About Us
-                            </a>
+                            <a class="nav-link" asp-action="Index" asp-controller="AboutUs">About Us</a>
                         </li>
                     </ul>
                 </div>
@@ -128,6 +133,18 @@
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js"></script>
+
+    <!-- ✅ Navbar background changes on scroll -->
+    <script>
+        window.addEventListener("scroll", function () {
+            const navbar = document.querySelector(".navbar");
+            if (window.scrollY > 50) {
+                navbar.classList.add("scrolled");
+            } else {
+                navbar.classList.remove("scrolled");
+            }
+        });
+    </script>
 
     @RenderSection("Scripts", required: false)
 </body>

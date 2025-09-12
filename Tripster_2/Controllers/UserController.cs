@@ -95,7 +95,7 @@ namespace Tripster_2.Controllers
             {
                 string data = await response.Content.ReadAsStringAsync();
                 var user = JsonConvert.DeserializeObject<UserViewModel>(data);
-                return RedirectToAction("EditUser");
+                return View(user);
             }
             else
             {
@@ -108,16 +108,13 @@ namespace Tripster_2.Controllers
         [HttpPost]
         public async Task<IActionResult> EditUser(int id, UserViewModel user)
         {
-            if (!ModelState.IsValid)
-            {
-                return View(user);
-            }
+            
             string data = JsonConvert.SerializeObject(user);
             StringContent content = new StringContent(data, Encoding.UTF8, "application/json");
             var response = await _client.PutAsync($"https://localhost:7012/api/User/{id}", content);
             if (response.IsSuccessStatusCode)
             {
-                return RedirectToAction("AllUsers");
+                return RedirectToAction("GetId");
             }
             else
             {

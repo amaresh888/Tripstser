@@ -8,19 +8,8 @@ using System.Text;
 using Tripster_2.Data;
 
 var builder = WebApplication.CreateBuilder(args);
-//builder.Services.ConfigureApplicationCookie(options =>
-//{
-//    options.ExpireTimeSpan = TimeSpan.FromMinutes(30); 
-//    options.SlidingExpiration = false;
-//    options.Cookie.IsEssential = true;
-//    options.Cookie.HttpOnly = true;
-//    options.Cookie.SameSite = SameSiteMode.Strict;
-//    options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
-//    options.Cookie.Expiration = null;
-//});
 
 
-// Add services to the container.
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(connectionString));

@@ -1,0 +1,34 @@
+﻿@model Tripster_2.Models.PaymentViewModel
+
+@{
+    ViewData["Title"] = "Edit Payment";
+}
+
+<h1>Edit Payment</h1>
+
+<form asp-action="Edit" asp-route-id="@Model.PaymentId" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="PaymentId" />
+    <div class="mb-3">
+        <label asp-for="BookingId" class="form-label"></label>
+        <input asp-for="BookingId" class="form-control" />
+        <span asp-validation-for="BookingId" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Amount" class="form-label"></label>
+        <input asp-for="Amount" class="form-control" />
+        <span asp-validation-for="Amount" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="PaymentMethod" class="form-label"></label>
+        <input asp-for="PaymentMethod" class="form-control" />
+        <span asp-validation-for="PaymentMethod" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="PaymentStatus" class="form-label"></label>
+        <input asp-for="PaymentStatus" class="form-control" />
+        <span asp-validation-for="PaymentStatus" class="text-danger"></span>
+    </div>
+    <button type="submit" class="btn btn-primary">Save</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+</form>

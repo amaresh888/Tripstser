@@ -9,118 +9,134 @@ namespace Tripster_2.Controllers
     {
         private readonly HttpClient _client;
 
-        public PaymentsController()
+        public PaymentsController(IHttpClientFactory httpClientFactory)
         {
-            _client = new HttpClient();
+            _client = httpClientFactory.CreateClient("CoreApi");
         }
 
-        // GET: Payments
         public async Task<IActionResult> Index()
         {
-            List<PaymentViewModel> PaymentList = new List<PaymentViewModel>();
-            var response = await _client.GetAsync("https://localhost:7233/api/Payment");
-            if (response.IsSuccessStatusCode)
-            {
-                string data = await response.Content.ReadAsStringAsync();
-                PaymentList = JsonConvert.DeserializeObject<List<PaymentViewModel>>(data);
-            }
-            else
+            var response = await _client.GetAsync("api/Payment");
+            if (!response.IsSuccessStatusCode)
             {
                 ViewBag.Error = $"API Error: {response.StatusCode}";
+                return View("~/Views/Payment/Index.cshtml", new List<PaymentViewModel>());
             }
 
-            return View(PaymentList);
+            var data = await response.Content.ReadAsStringAsync();
+            var payments = JsonConvert.DeserializeObject<List<PaymentViewModel>>(data)
+                ?? new List<PaymentViewModel>();
+            return View("~/Views/Payment/Index.cshtml", payments);
         }
+
         [HttpGet]
-        // [Authorize]
         public IActionResult Create()
         {
-            // Check session for logged-in user
-
-            return View();
+            return View("~/Views/Payment/Create.cshtml");
         }
 
-
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(PaymentViewModel model)
         {
-            string data = JsonConvert.SerializeObject(model);
-            StringContent content = new StringContent(data, Encoding.UTF8, "application/json");
+            if (!ModelState.IsValid)
+            {
+                return View("~/Views/Payment/Create.cshtml", model);
+            }
 
-            var response = await _client.PostAsync("https://localhost:7233/api/Payment", content);
-
+            var content = new StringContent(
+                JsonConvert.SerializeObject(model),
+                Encoding.UTF8,
+                "application/json");
+            var response = await _client.PostAsync("api/Payment", content);
             if (response.IsSuccessStatusCode)
             {
-                return RedirectToAction("Index");
+                return RedirectToAction(nameof(Index));
             }
 
             var errorResponse = await response.Content.ReadAsStringAsync();
             ModelState.AddModelError("", $"API Error: {errorResponse}");
-
-            return View(model);
+            return View("~/Views/Payment/Create.cshtml", model);
         }
 
         [HttpGet]
-
         public async Task<IActionResult> Edit(int id)
         {
-            var response = await _client.GetAsync($"https://localhost:7233/api/Payment/{id}");
-            if (response.IsSuccessStatusCode)
-            {
-                string data = await response.Content.ReadAsStringAsync();
-                var hotel = JsonConvert.DeserializeObject<HotelViewModel>(data);
-                return View(hotel);
-            }
-            else
-            {
-                ViewBag.Error = $"API Error: {response.StatusCode}";
-                return RedirectToAction("Index");
-
-            }
+            var payment = await GetPaymentAsync(id);
+            return payment == null ? RedirectToAction(nameof(Index)) : View("~/Views/Payment/Edit.cshtml", payment);
         }
+
         [HttpPost]
-
-        public async Task<IActionResult> Edit(int id, HotelViewModel model)
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(int id, PaymentViewModel model)
         {
-            string data = JsonConvert.SerializeObject(model);
-            StringContent content = new StringContent(data, Encoding.UTF8, "application/json");
-            var response = await _client.PutAsync($"https://localhost:7233/api/Payment /{id}", content);
+            if (id != model.PaymentId)
+            {
+                return BadRequest();
+            }
+
+            if (!ModelState.IsValid)
+            {
+                return View("~/Views/Payment/Edit.cshtml", model);
+            }
+
+            var content = new StringContent(
+                JsonConvert.SerializeObject(model),
+                Encoding.UTF8,
+                "application/json");
+            var response = await _client.PutAsync($"api/Payment/{id}", content);
             if (response.IsSuccessStatusCode)
             {
-                return RedirectToAction("Index");
+                return RedirectToAction(nameof(Index));
             }
-            else
-            {
-                ViewBag.Error = $"API Error: {response.StatusCode}";
-                return View(model);
-            }
+
+            var errorResponse = await response.Content.ReadAsStringAsync();
+            ModelState.AddModelError("", $"API Error: {errorResponse}");
+            return View("~/Views/Payment/Edit.cshtml", model);
         }
 
-        [HttpGet("Delete/{id}")]
+        [HttpGet]
+        public async Task<IActionResult> Details(int id)
+        {
+            var payment = await GetPaymentAsync(id);
+            return payment == null ? RedirectToAction(nameof(Index)) : View("~/Views/Payment/Details.cshtml", payment);
+        }
+
+        [HttpGet]
         public async Task<IActionResult> Delete(int id)
         {
-            var response = await _client.DeleteAsync($"https://localhost:7144/api/Hotel/{id}");
-            if (response.IsSuccessStatusCode)
-            {
-                return RedirectToAction("Index");
-            }
-            return RedirectToAction("Index");
+            var payment = await GetPaymentAsync(id);
+            return payment == null ? RedirectToAction(nameof(Index)) : View("~/Views/Payment/Delete.cshtml", payment);
         }
-        [HttpGet]
-        public async Task<IActionResult> GetById(int id)
+
+        [HttpPost, ActionName("Delete")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var response = await _client.GetAsync($"https://localhost:7144/api/Hotel/{id}");
-            if (response.IsSuccessStatusCode)
-            {
-                string data = await response.Content.ReadAsStringAsync();
-                var hotel = JsonConvert.DeserializeObject<HotelViewModel>(data);
-                return View(hotel);
-            }
-            else
+            var response = await _client.DeleteAsync($"api/Payment/{id}");
+            if (!response.IsSuccessStatusCode)
             {
                 ViewBag.Error = $"API Error: {response.StatusCode}";
-                return RedirectToAction("Index");
+                var payment = await GetPaymentAsync(id);
+                return payment == null
+                    ? RedirectToAction(nameof(Index))
+                    : View("~/Views/Payment/Delete.cshtml", payment);
             }
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        private async Task<PaymentViewModel?> GetPaymentAsync(int id)
+        {
+            var response = await _client.GetAsync($"api/Payment/{id}");
+            if (!response.IsSuccessStatusCode)
+            {
+                ViewBag.Error = $"API Error: {response.StatusCode}";
+                return null;
+            }
+
+            var data = await response.Content.ReadAsStringAsync();
+            return JsonConvert.DeserializeObject<PaymentViewModel>(data);
         }
     }
 }

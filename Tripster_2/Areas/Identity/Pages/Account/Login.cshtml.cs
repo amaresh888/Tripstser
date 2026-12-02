@@ -22,11 +22,16 @@ namespace Tripster_2.Areas.Identity.Pages.Account
     {
         private readonly SignInManager<IdentityUser> _signInManager;
         private readonly ILogger<LoginModel> _logger;
+        private readonly HttpClient _coreApiClient;
 
-        public LoginModel(SignInManager<IdentityUser> signInManager, ILogger<LoginModel> logger)
+        public LoginModel(
+            SignInManager<IdentityUser> signInManager,
+            ILogger<LoginModel> logger,
+            IHttpClientFactory httpClientFactory)
         {
             _signInManager = signInManager;
             _logger = logger;
+            _coreApiClient = httpClientFactory.CreateClient("CoreApi");
         }
 
         /// <summary>
@@ -107,16 +112,12 @@ namespace Tripster_2.Areas.Identity.Pages.Account
             UserViewModel user = null;
             // This method should be implemented to retrieve the user by email from your database
             // For example, using UserManager or a custom repository
-            using (var httpClient = new HttpClient())
+            var response = await _coreApiClient.GetAsync($"api/User/UserByEmail/{Uri.EscapeDataString(email)}");
+            if (response.IsSuccessStatusCode)
             {
-             //   httpClient.BaseAddress = new Uri("https://localhost:7253/");
-                var response = await httpClient.GetAsync($"https://localhost:7253/api/User/UserByEmail/{email}");
-                if (response.IsSuccessStatusCode)
-                {
-                    var data = await response.Content.ReadAsStringAsync();
-                    user = Newtonsoft.Json.JsonConvert.DeserializeObject<UserViewModel>(data);
-                    return user;
-                }
+                var data = await response.Content.ReadAsStringAsync();
+                user = Newtonsoft.Json.JsonConvert.DeserializeObject<UserViewModel>(data);
+                return user;
             }
             return user;
         }

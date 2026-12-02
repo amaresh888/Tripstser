@@ -1,0 +1,14 @@
+﻿@model Tripster_2.Models.PaymentViewModel
+
+@{
+    ViewData["Title"] = "Delete Payment";
+}
+
+<h1>Delete Payment</h1>
+<p>Are you sure you want to delete payment @Model.PaymentId?</p>
+<p>Booking @Model.BookingId — ₹@Model.Amount (@Model.PaymentStatus)</p>
+
+<form asp-action="Delete" asp-route-id="@Model.PaymentId" method="post">
+    <button type="submit" class="btn btn-danger">Delete</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+</form>

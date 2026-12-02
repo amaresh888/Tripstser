@@ -11,16 +11,16 @@ namespace Tripster_2.Controllers
     {
 
         private readonly HttpClient _client;
-        public BookingController()
+        public BookingController(IHttpClientFactory httpClientFactory)
         {
-            _client = new HttpClient();
+            _client = httpClientFactory.CreateClient("CoreApi");
         }
 
         [HttpGet("Profile")]
         public async Task<IActionResult> Index()
         {
             List<BookViewModel> booklist = new List<BookViewModel>();
-            var response = await _client.GetAsync("https://localhost:7228/api/Book");
+            var response = await _client.GetAsync("api/Booking");
             if (response.IsSuccessStatusCode)
             {
                 string data = await response.Content.ReadAsStringAsync();
@@ -31,10 +31,10 @@ namespace Tripster_2.Controllers
         [HttpGet]
         public IActionResult CreateBooking(int PropertyId,string Title)
         {
-            int userId = (int)HttpContext.Session.GetInt32("UserId");
-            if (userId == 0)
+            var userId = HttpContext.Session.GetInt32("UserId");
+            if (userId == null)
             {
-                return RedirectToAction("Login", "Account");
+                return RedirectToPage("/Account/Login", new { area = "Identity" });
             }
             var model = new BookViewModel
             {
@@ -42,30 +42,31 @@ namespace Tripster_2.Controllers
                 
                 Title = Title,
                      
-                UserId = (int)HttpContext.Session.GetInt32("UserId"),
+                UserId = userId.Value,
 
-                Name = HttpContext.Session.GetString("UserName")
+                Name = HttpContext.Session.GetString("UserName") ?? string.Empty
 
 
             };
             return View(model);
         }
 
-        //[HttpGet]
-        //public IActionResult Create()
-        //{
-        //    return View();
-        //}
-
+   
         [HttpPost]
         public async Task<IActionResult> CreateBooking(BookViewModel model)
          {
-            model.UserId = (int)HttpContext.Session.GetInt32("UserId");
+            var userId = HttpContext.Session.GetInt32("UserId");
+            if (userId == null)
+            {
+                return RedirectToPage("/Account/Login", new { area = "Identity" });
+            }
+
+            model.UserId = userId.Value;
             
             string data = JsonConvert.SerializeObject(model);
             StringContent content = new StringContent(data, System.Text.Encoding.UTF8, "application/json");
 
-            var response = await _client.PostAsync("https://localhost:7228/api/Book", content);
+            var response = await _client.PostAsync("api/Booking", content);
 
             if (response.IsSuccessStatusCode)
             {
@@ -80,7 +81,7 @@ namespace Tripster_2.Controllers
         [HttpGet]
         public async Task<IActionResult> Edit(int id)
         {
-            var response = await _client.GetAsync($"https://localhost:7228/api/Book/{id}");
+            var response = await _client.GetAsync($"api/Booking/{id}");
             if (response.IsSuccessStatusCode)
             {
                 string data = await response.Content.ReadAsStringAsync();
@@ -104,7 +105,7 @@ namespace Tripster_2.Controllers
             }
             string data = JsonConvert.SerializeObject(model);
             StringContent content = new StringContent(data, Encoding.UTF8, "application/json");
-            var response = await _client.PutAsync($"https://localhost:7228/api/Book/{id}", content);
+            var response = await _client.PutAsync($"api/Booking/{id}", content);
             if (response.IsSuccessStatusCode)
             {
                 return RedirectToAction("Index");
@@ -118,7 +119,7 @@ namespace Tripster_2.Controllers
         [HttpGet("Delete/{id}")]
         public async Task<IActionResult> DeleteBooking(int id)
         {
-            var response = await _client.DeleteAsync($"https://localhost:7228/api/Book/{id}");
+            var response = await _client.DeleteAsync($"api/Booking/{id}");
             if (response.IsSuccessStatusCode)
             {
                 return RedirectToAction("Index");
@@ -128,7 +129,7 @@ namespace Tripster_2.Controllers
         [HttpGet]
         public async Task<IActionResult> GetById(int id)
         {
-            var response = await _client.GetAsync($"https://localhost:7228/api/Book/{id}");
+            var response = await _client.GetAsync($"api/Booking/{id}");
             if (response.IsSuccessStatusCode)
             {
                 string data = await response.Content.ReadAsStringAsync();
@@ -146,7 +147,6 @@ namespace Tripster_2.Controllers
         //[HttpGet]
         //public async Task<IActionResult> GetById(int id)
         //{
-        //    var response = await _client.GetAsync($"https://localhost:7228/api/Book/{id}");
 
         //    if (response.IsSuccessStatusCode)
         //    {
@@ -175,12 +175,13 @@ namespace Tripster_2.Controllers
             }
 
             List<BookViewModel> myBookings = new List<BookViewModel>();
-            var response = await _client.GetAsync($"https://localhost:7228/api/Book/GetBookingsByUser/{userId}");
+            var response = await _client.GetAsync($"api/Booking/user/{userId}");
 
             if (response.IsSuccessStatusCode)
             {
                 string data = await response.Content.ReadAsStringAsync();
-                myBookings = JsonConvert.DeserializeObject<List<BookViewModel>>(data);
+                myBookings = JsonConvert.DeserializeObject<List<BookViewModel>>(data)
+                    ?? new List<BookViewModel>();
             }
             else
             {
@@ -188,8 +189,8 @@ namespace Tripster_2.Controllers
             }
 
             return View(myBookings);
-        }
 
 
     }
+        }
 }

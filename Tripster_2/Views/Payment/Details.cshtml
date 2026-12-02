@@ -1,0 +1,22 @@
+﻿@model Tripster_2.Models.PaymentViewModel
+
+@{
+    ViewData["Title"] = "Payment Details";
+}
+
+<h1>Payment Details</h1>
+<dl class="row">
+    <dt class="col-sm-3">Payment ID</dt>
+    <dd class="col-sm-9">@Model.PaymentId</dd>
+    <dt class="col-sm-3">Booking ID</dt>
+    <dd class="col-sm-9">@Model.BookingId</dd>
+    <dt class="col-sm-3">Amount</dt>
+    <dd class="col-sm-9">₹@Model.Amount</dd>
+    <dt class="col-sm-3">Method</dt>
+    <dd class="col-sm-9">@Model.PaymentMethod</dd>
+    <dt class="col-sm-3">Status</dt>
+    <dd class="col-sm-9">@Model.PaymentStatus</dd>
+    <dt class="col-sm-3">Date</dt>
+    <dd class="col-sm-9">@Model.PaymentDate.ToString("dd-MMM-yyyy")</dd>
+</dl>
+<a asp-action="Index" class="btn btn-secondary">Back to payments</a>

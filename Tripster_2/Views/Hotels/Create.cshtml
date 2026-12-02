@@ -1,129 +1,141 @@
-﻿@model Tripster_2.Models.HotelViewModel
+﻿@model Tripster_2.Models.HotelViewModel 
 
-@{
-    ViewData["Title"] = "Add New Hotel";
-    Layout = "~/Views/Shared/_Layout.cshtml";
-}
-
-<!-- Add this in _Layout.cshtml HEAD section (only once globally) -->
-<!-- <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet"> -->
-
+@{ ViewData["Title"] = "Add New Hotel"; Layout = "~/Views/Shared/_Layout.cshtml"; }
 <style>
     body {
-        background: url("https://res.cloudinary.com/dtxqeadyh/image/upload/v1754560466/pexels-pixabay-261102_dj4tho.jpg") no-repeat center center fixed;
+        background: linear-gradient( rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6) ), url("https://res.cloudinary.com/dtxqeadyh/image/upload/v1754560466/pexels-pixabay-261102_dj4tho.jpg") no-repeat center center fixed;
         background-size: cover;
         font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        color: white;
+        color: #fff;
     }
 
-    h1, h4 {
-        color: #ffffff;
-        text-align: center;
-        margin-bottom: 20px;
-        text-shadow: 1px 1px 4px black;
-        font-weight: 600;
-        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    .hotel-card {
+        max-width: 650px;
+        margin: 60px auto;
+        padding: 35px;
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(10px);
+        border-radius: 16px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.5);
     }
 
-    form {
-        width: 100%;
-        max-width: 600px;
-        margin: 100px auto;
-        padding: 20px;
-        background-color: rgba(0, 0, 0, 0.3);
-        border-radius: 10px;
-        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    }
+        .hotel-card h1 {
+            text-align: center;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .hotel-card p {
+            text-align: center;
+            font-size: 0.95rem;
+            color: #ddd;
+            margin-bottom: 30px;
+        }
 
     label {
         font-weight: 600;
-        color: #ffffff;
+        margin-bottom: 6px;
     }
 
     .form-control {
-        background-color: rgba(255, 255, 255, 0.85);
-        color: #000;
+        border-radius: 10px;
+        padding: 10px 14px;
         border: none;
-        border-radius: 5px;
-        padding: 10px;
-        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+        .form-control:focus {
+            box-shadow: 0 0 0 2px #0d6efd50;
+        }
+
+    textarea.form-control {
+        resize: none;
+    }
+
+    .form-check-label {
+        font-weight: 500;
     }
 
     .btn-primary {
         width: 100%;
-        padding: 10px;
-        font-weight: bold;
-        background-color: #0056b3;
-        border: none;
-        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        padding: 12px;
+        border-radius: 12px;
+        font-size: 1rem;
+        font-weight: 600;
     }
 
-        .btn-primary:hover {
-            background-color: #003d80;
+    .back-link {
+        text-align: center;
+        margin-top: 20px;
+    }
+
+        .back-link a {
+            color: #fff;
+            text-decoration: none;
+            font-weight: 600;
         }
 
-    a {
-        display: block;
-        margin-top: 20px;
-        text-align: center;
-        font-weight: 600;
-        color: white;
-        text-shadow: 1px 1px 3px black;
-        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    }
+            .back-link a:hover {
+                text-decoration: underline;
+            }
 
     .text-danger {
-        font-size: 0.9rem;
-        color: #ffcccc;
-        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        font-size: 0.85rem;
     }
 </style>
+<div class="hotel-card">
 
+    <h1>Add New Hotel</h1>
+    <p>Please enter hotel details carefully</p>
 
-<h1>Add a New Hotel</h1>
-<h4>Please enter the hotel details below</h4>
+    <form asp-action="Create" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger text-center mb-3"></div>
 
-<form asp-action="Create" method="post">
-    <div asp-validation-summary="ModelOnly" class="text-danger text-center mb-3"></div>
-
-    <div class="form-group mb-3">
-        <label asp-for="Title"></label>
-        <input asp-for="Title" class="form-control" placeholder="Enter hotel name" />
-        <span asp-validation-for="Title" class="text-danger"></span>
-    </div>
-
-    <div class="form-group mb-3">
-        <label asp-for="Location"></label>
-        <input asp-for="Location" class="form-control" placeholder="City or destination (e.g., Goa, Manali)" />
-        <span asp-validation-for="Location" class="text-danger"></span>
-    </div>
-
-    <div class="form-group mb-3">
-        <label asp-for="PricePerNight"></label>
-        <input asp-for="PricePerNight" class="form-control" placeholder="Enter price per night (in ₹)" />
-        <span asp-validation-for="PricePerNight" class="text-danger"></span>
-    </div>
-    <div class="form-group mb-3">
-        <div class="form-check">
-            <input asp-for="IsAvailable" class="form-check-input" type="checkbox" />
-            <label asp-for="IsAvailable" class="form-check-label"></label>
+        <div class="mb-3">
+            <label asp-for="Title"></label>
+            <input asp-for="Title" class="form-control" placeholder="Hotel Name" />
+            <span asp-validation-for="Title" class="text-danger"></span>
         </div>
-        <span asp-validation-for="IsAvailable" class="text-danger"></span>
+
+        <div class="mb-3">
+            <label asp-for="Location"></label>
+            <input asp-for="Location" class="form-control" placeholder="City or Destination" />
+            <span asp-validation-for="Location" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="PricePerNight"></label>
+            <input asp-for="PricePerNight" class="form-control" placeholder="Price per Night (₹)" />
+            <span asp-validation-for="PricePerNight" class="text-danger"></span>
+        </div>
+
+        <div class="form-check mb-3">
+            <input asp-for="IsAvailable" class="form-check-input" />
+            <label asp-for="IsAvailable" class="form-check-label ms-1">
+                Available for Booking
+            </label>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Description"></label>
+            <textarea asp-for="Description" class="form-control" rows="3"
+                      placeholder="Short hotel description"></textarea>
+            <span asp-validation-for="Description" class="text-danger"></span>
+        </div>
+
+        <div class="mb-4">
+            <label asp-for="ImageUrl"></label>
+            <input asp-for="ImageUrl" class="form-control"
+                   placeholder="Paste hotel image URL" />
+            <span asp-validation-for="ImageUrl" class="text-danger"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            Save Hotel
+        </button>
+    </form>
+
+    <div class="back-link">
+        <a asp-action="Index">← Back to Hotel Listings</a>
     </div>
 
-
-    <div class="form-group mb-4">
-        <label asp-for="Description"></label>
-        <input asp-for="Description" class="form-control" placeholder="Brief description of the hotel" />
-        <span asp-validation-for="Description" class="text-danger"></span>
-    </div>
-    <div class="form-group mb-4">
-        <label asp-for="ImageUrl"></label>
-        <input asp-for="ImageUrl" class="form-control" placeholder="ImageUrl" />
-        <span asp-validation-for="ImageUrl" class="text-danger"></span>
-    </div>
-
-    <button type="submit" class="btn btn-primary">Save Hotel Details</button>
-</form>
-
-<a asp-action="Index">← Return to Hotel Listings</a>
+</div>

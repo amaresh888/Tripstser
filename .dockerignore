@@ -1,0 +1,11 @@
+.git
+.github
+.vscode
+**/bin
+**/obj
+**/TestResults
+**/Properties/launchSettings.json
+**/Properties/serviceDependencies*.json
+**/appsettings*.json
+**/*.user
+**/*.suo

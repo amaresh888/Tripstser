@@ -61,24 +61,28 @@ namespace AirbnbApi.Controllers
         }
 
         [HttpPut("{id}")]
-        public IActionResult Update([FromBody] HotelDTO dto)
+        public IActionResult Update(int id, [FromBody] HotelDTO dto)
         {
-            var hotel = _db.hotels.Find(dto.PropertyId);
-            if (hotel is null)
-                return NotFound($"Hotel with ID {dto.PropertyId} not found.");
+            if (dto == null)
+            {
+                return BadRequest("Hotel data is null.");
+            }
 
-            
+            var hotel = _db.hotels.Find(id);
+            if (hotel == null)
+            {
+                return NotFound($"Hotel with ID {id} not found.");
+            }
+
             hotel.Title = dto.Title;
             hotel.Location = dto.Location;
-            hotel.Description = dto.Description;
             hotel.PricePerNight = dto.PricePerNight;
+            hotel.Description = dto.Description;
             hotel.ImageUrl = dto.ImageUrl;
             hotel.IsAvailable = dto.IsAvailable;
-            _db.hotels.Update(hotel);
 
             _db.SaveChanges();
-
-            return Ok(dto);
+            return Ok(hotel);
         }
 
         [HttpDelete("{id}")]

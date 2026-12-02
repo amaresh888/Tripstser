@@ -1,5 +1,4 @@
-﻿using HotelWebApi.Models;
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
 using System.Collections.Generic;
@@ -14,20 +13,21 @@ namespace Tripster_2.Controllers
     {
         private readonly HttpClient _client;
 
-        public HotelsController()
+        public HotelsController(IHttpClientFactory httpClientFactory)
         {
-            _client = new HttpClient();     
+            _client = httpClientFactory.CreateClient("CoreApi");
            
         }
         //[AllowAnonymous]
         public async Task<IActionResult> Index()
         {
             List<HotelViewModel> hotelList = new List<HotelViewModel>();
-            var response = await _client.GetAsync("https://localhost:7144/api/Hotel");
+            var response = await _client.GetAsync("api/Hotel");
             if (response.IsSuccessStatusCode)
             {
                 string data = await response.Content.ReadAsStringAsync();
-                hotelList = JsonConvert.DeserializeObject<List<HotelViewModel>>(data);
+                hotelList = JsonConvert.DeserializeObject<List<HotelViewModel>>(data)
+                    ?? new List<HotelViewModel>();
             }
             else
             {
@@ -52,7 +52,7 @@ namespace Tripster_2.Controllers
             string data = JsonConvert.SerializeObject(model);
             StringContent content = new StringContent(data, Encoding.UTF8, "application/json");
 
-            var response = await _client.PostAsync("https://localhost:7144/api/Hotel", content);
+            var response = await _client.PostAsync("api/Hotel", content);
 
             if (response.IsSuccessStatusCode)
             {
@@ -68,7 +68,7 @@ namespace Tripster_2.Controllers
        
         public async Task<IActionResult> Edit(int id)
         {
-            var response = await _client.GetAsync($"https://localhost:7144/api/Hotel/{id}");
+            var response = await _client.GetAsync($"api/Hotel/{id}");
             if (response.IsSuccessStatusCode)
             {
                 string data = await response.Content.ReadAsStringAsync();
@@ -86,10 +86,19 @@ namespace Tripster_2.Controllers
 
         public async Task<IActionResult> Edit(int id, HotelViewModel model)
         {
-            
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            if (id != model.PropertyId)
+            {
+                return BadRequest("The hotel ID in the URL does not match the submitted hotel.");
+            }
+
             string data = JsonConvert.SerializeObject(model);
             StringContent content = new StringContent(data, Encoding.UTF8, "application/json");
-            var response = await _client.PutAsync($"https://localhost:7144/api/Hotel/{id}", content);
+            var response = await _client.PutAsync($"api/Hotel/{id}", content);
             if (response.IsSuccessStatusCode)
             {
                 return RedirectToAction("Index");
@@ -104,7 +113,7 @@ namespace Tripster_2.Controllers
         [HttpGet("Delete/{id}")]
         public async Task<IActionResult> Delete(int id)
         {
-            var response = await _client.DeleteAsync($"https://localhost:7144/api/Hotel/{id}");
+            var response = await _client.DeleteAsync($"api/Hotel/{id}");
             if (response.IsSuccessStatusCode)
             {
                 return RedirectToAction("Index");
@@ -114,7 +123,7 @@ namespace Tripster_2.Controllers
         [HttpGet]
         public async Task<IActionResult> GetById(int id)
         {
-            var response = await _client.GetAsync($"https://localhost:7144/api/Hotel/{id}");
+            var response = await _client.GetAsync($"api/Hotel/{id}");
             if (response.IsSuccessStatusCode)
             {
                 string data = await response.Content.ReadAsStringAsync();
@@ -127,21 +136,7 @@ namespace Tripster_2.Controllers
                 return RedirectToAction("Index");
             }
         }
-        //[HttpGet]
-        //public async Task<IActionResult> GetbyTitle(int Title)
-        //{
-        //    var response = await _client.GetAsync($"https://localhost:7144/api/Hotel/{Title}");
-        //    if (response.IsSuccessStatusCode)
-        //    {
-        //        string data = await response.Content.ReadAsStringAsync();
-        //        var hotel = JsonConvert.DeserializeObject<HotelViewModel>(data);
-        //        return View(hotel);
-        //    }
-        //    else
-        //    {
-        //        ViewBag.Error = $"API Error: {response.StatusCode}";
-        //        return RedirectToAction("Index");
-        //    }
+       
         }
     }
 
